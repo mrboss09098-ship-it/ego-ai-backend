@@ -1,9 +1,12 @@
 
+
 import express from "express";
 import OpenAI from "openai";
+import cors from "cors";
 
 const app = express();
 
+app.use(cors({ origin: true }));
 app.use(express.json());
 
 const PORT = process.env.PORT || 3000;
@@ -40,7 +43,6 @@ app.post("/chat", async (req, res) => {
 
   } catch (error) {
     console.error(error);
-
     res.status(500).json({
       error: "AI response failed",
     });

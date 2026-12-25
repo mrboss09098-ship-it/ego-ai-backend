@@ -11,9 +11,14 @@ app.use(express.json());
 
 const PORT = process.env.PORT || 3000;
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+// The OpenAI client throws without a key, so only create it when one is set.
+const openai = process.env.OPENAI_API_KEY
+  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+  : null;
+
+if (!openai) {
+  console.warn("OPENAI_API_KEY is not set: /chat will return 503");
+}
 
 app.get("/", (req, res) => {
   res.json({
@@ -29,6 +34,12 @@ app.post("/chat", async (req, res) => {
     if (!message) {
       return res.status(400).json({
         error: "Message is required",
+      });
+    }
+
+    if (!openai) {
+      return res.status(503).json({
+        error: "OPENAI_API_KEY is not set",
       });
     }
 
